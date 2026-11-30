@@ -17,24 +17,28 @@ interface Variant {
 interface Props {
     variants: Variant[];
     selectedVariantId: string;
+    productName?: string;
 }
 
 export default function ProductImages({
     variants,
     selectedVariantId,
+    productName = "Ledo Valley tea",
 }: Props) {
     const variant =
         variants.find((v) => v._id === selectedVariantId) || variants[0];
 
     const images = variant?.images || [];
 
-    return <ImageGallery key={selectedVariantId} images={images} />;
+    return <ImageGallery key={selectedVariantId} images={images} productName={productName} />;
 }
 
 function ImageGallery({
     images,
+    productName,
 }: {
     images: { url: string }[];
+    productName: string;
 }) {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [showModal, setShowModal] = useState(false);
@@ -115,9 +119,11 @@ function ImageGallery({
                     <div className="relative aspect-square w-full">
                         <Image
                             src={images[selectedIndex]?.url}
-                            alt="Product"
+                            alt={productName}
                             fill
-                            priority
+                            // First picture: fetched first and straight away (it's the main picture of the page).
+                            fetchPriority={selectedIndex === 0 ? "high" : "auto"}
+                            loading={selectedIndex === 0 ? "eager" : "lazy"}
                             sizes="(max-width: 1024px) 100vw, 50vw"
                             className="object-contain transition duration-300 group-hover:scale-[1.02]"
                         />

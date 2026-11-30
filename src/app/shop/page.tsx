@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ShopClient from "./ShopClient";
+import ShopClientFromUrl from "./ShopClientFromUrl";
 import { getPublicData } from "@/lib/serverData";
 import type { ShopProduct } from "@/hooks/useShopProducts";
 import { shopRequestKey } from "@/lib/shopKey";
@@ -54,19 +55,18 @@ export default async function ShopPage() {
       }
     : undefined;
 
+  const shopProps = {
+    initialProducts,
+    initialBanners: Array.isArray(banners) ? banners : undefined,
+    facets,
+  };
+
+  // The fallback is the plain shop (no filters), so the products are in the
+  // page's HTML for Google and show at once. Once the browser has read the
+  // address, ShopClientFromUrl takes over and applies ?teaType= / ?q=.
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          Loading shop...
-        </div>
-      }
-    >
-      <ShopClient
-        initialProducts={initialProducts}
-        initialBanners={Array.isArray(banners) ? banners : undefined}
-        facets={facets}
-      />
+    <Suspense fallback={<ShopClient {...shopProps} />}>
+      <ShopClientFromUrl {...shopProps} />
     </Suspense>
   );
 }

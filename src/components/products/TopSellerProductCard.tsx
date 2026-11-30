@@ -156,7 +156,9 @@ export default function ProductCard({
             src={image}
             alt={name}
             fill
-            sizes="(max-width: 1024px) 50vw, 33vw"
+            // 2 per row on phones/tablets; on computers 3 per row in a capped-width
+            // page (about 290px in the shop next to the filters, 400px on home).
+            sizes={layout === "compact" ? "(max-width: 1024px) 50vw, 300px" : "(max-width: 1024px) 50vw, 420px"}
             className="object-contain transition-transform duration-300 group-hover:scale-105"
           />
         ) : (

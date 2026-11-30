@@ -65,6 +65,7 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-semibold mb-4">Help</h4>
             <ul className="space-y-0.5 sm:space-y-2 text-sm text-(--color-text-on-dark)/70 [&_a]:inline-block [&_a]:py-1.5 sm:[&_a]:py-0">
+              <li><Link href="/track-order">Track Your Order</Link></li>
               <li><Link href="/contact">Customer Support</Link></li>
               <li><Link href="/returns-refund-policy">Returns/Refund Policy</Link></li>
               <li><Link href="/terms-of-use">Terms of Use</Link></li>

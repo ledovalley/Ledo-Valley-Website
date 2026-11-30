@@ -98,11 +98,11 @@ export default function ProductInfo({
                                 Out of Stock
                             </span>
                         ) : selectedVariant.stock <= 5 ? (
-                            <span className="text-xs bg-warning/10 text-warning px-3 py-1 rounded-full font-medium">
+                            <span className="text-xs bg-red-50 text-red-700 px-3 py-1 rounded-full font-medium">
                                 Only {selectedVariant.stock} left
                             </span>
                         ) : (
-                            <span className="text-xs bg-green-600/10 text-green-600 px-3 py-1 rounded-full font-medium">
+                            <span className="text-xs bg-green-50 text-green-800 px-3 py-1 rounded-full font-medium">
                                 In Stock
                             </span>
                         )}
@@ -129,11 +129,11 @@ export default function ProductInfo({
 
                             {discountPercent > 0 && (
                                 <>
-                                    <span className="text-sm sm:text-lg line-through text-text-secondary/40">
+                                    <span className="text-sm sm:text-lg line-through text-text-secondary">
                                         ₹{selectedVariant.sellingPrice}
                                     </span>
 
-                                    <span className="text-xs bg-warning/10 text-warning px-3 py-1 rounded-full font-medium">
+                                    <span className="text-xs bg-red-50 text-red-700 px-3 py-1 rounded-full font-medium">
                                         {discountPercent}% OFF
                                     </span>
                                 </>
@@ -162,9 +162,9 @@ export default function ProductInfo({
 
                     {/* Weight Selection */}
                     <div>
-                        <h4 className="text-sm font-medium mb-3">
+                        <h2 className="text-sm font-medium mb-3">
                             Choose Weight
-                        </h4>
+                        </h2>
 
                         <div className="
                             flex flex-wrap gap-2
@@ -301,6 +301,7 @@ function QuantitySection({
                     <button
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                         disabled={adding}
+                        aria-label="Decrease quantity"
                         className="p-3 rounded-l-full disabled:opacity-40 cursor-pointer hover:bg-bg-surface"
                     >
                         <MinusIcon size={18} />
@@ -315,6 +316,7 @@ function QuantitySection({
                             setQuantity((q) => Math.min(stock, 50, q + 1))
                         }
                         disabled={adding}
+                        aria-label="Increase quantity"
                         className="p-3 rounded-r-full disabled:opacity-40 cursor-pointer hover:bg-bg-surface"
                     >
                         <PlusIcon size={18} />

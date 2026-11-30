@@ -125,7 +125,7 @@ export default function ProductPageClient({ product: initialProduct }: { product
   };
 
   return (
-    <div className="bg-bg-page">
+    <main className="bg-bg-page">
       {/* ================= PRODUCT SECTION ================= */}
       <div
         className="
@@ -143,6 +143,7 @@ export default function ProductPageClient({ product: initialProduct }: { product
           <ProductImages
             variants={product.variants}
             selectedVariantId={selectedVariantId}
+            productName={product.name}
           />
         </div>
 
@@ -176,6 +177,6 @@ export default function ProductPageClient({ product: initialProduct }: { product
           onSubmit={handleReviewSubmit}
         />
       </div>
-    </div>
+    </main>
   );
 }

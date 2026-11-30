@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { SITE_INFO } from "@/lib/siteInfo";
+import { SpamTrapField, useSpamTrap } from "@/components/forms/SpamTrap";
 
 
 export default function ContactUsPage() {
@@ -17,6 +18,7 @@ export default function ContactUsPage() {
     });
 
     const [loading, setLoading] = useState(false);
+    const trap = useSpamTrap();
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState("");
 
@@ -36,7 +38,8 @@ export default function ContactUsPage() {
         setSuccess(false);
 
         try {
-            await api.post("/customer/contact", formData);
+            await api.post("/customer/contact", { ...formData, ...trap.values() });
+            trap.reset();
 
             setSuccess(true);
 
@@ -77,8 +80,9 @@ export default function ContactUsPage() {
                 <div className="flex justify-center">
                     <form
                         onSubmit={handleSubmit}
-                        className="w-full max-w-3xl space-y-6 bg-bg-surface/60 border border-border p-6 sm:p-10 rounded-3xl shadow-sm"
+                        className="relative w-full max-w-3xl space-y-6 bg-bg-surface/60 border border-border p-6 sm:p-10 rounded-3xl shadow-sm"
                     >
+                        <SpamTrapField trapRef={trap.ref} />
                         <div className="text-center">
                             <h2 className="text-2xl md:text-3xl font-semibold font-playfair">
                                 Send Us an Inquiry

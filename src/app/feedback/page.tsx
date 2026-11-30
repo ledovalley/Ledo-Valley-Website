@@ -430,6 +430,7 @@ export default function SubmitFeedbackPage() {
                             src={imagePreview}
                             alt="Selected review image preview"
                             fill
+                            sizes="128px"
                             className="object-cover"
                           />
                         </div>

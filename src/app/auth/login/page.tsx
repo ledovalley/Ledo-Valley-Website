@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Mail, Lock, Phone, User, ArrowRight } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "sonner";
+import ResetPasswordForm from "@/components/auth/ResetPasswordForm";
 import { isValidPhone } from "@/lib/validatePhone";
 import GoogleProvider from "@/components/auth/GoogleProvider";
 
@@ -155,7 +156,7 @@ function LoginPageContent() {
         setError("");
         await api.post("/auth/customer/forgot-password", { email });
         changeStep("RESET_PASSWORD");
-        toast.success("Reset OTP sent to your email!");
+        toast.success("We've emailed you a 6-digit code.");
       } catch (err) {
         const error = err as AxiosError<{ message?: string }>;
         setError(error.response?.data?.message || "Failed to send reset OTP");
@@ -164,21 +165,6 @@ function LoginPageContent() {
       }
     };
 
-    const handleResetPassword = async (e: React.FormEvent) => {
-      e.preventDefault();
-      try {
-        setLoading(true);
-        setError("");
-        await api.post("/auth/customer/reset-password", { email, otp: otp.join(""), newPassword: password });
-        toast.success("Password reset successful. You can now login.");
-        changeStep("LOGIN");
-      } catch (err) {
-        const error = err as AxiosError<{ message?: string }>;
-        setError(error.response?.data?.message || "Failed to reset password");
-      } finally {
-        setLoading(false);
-      }
-    };
 
     const handleGoogleSuccess = async (credentialResponse: any) => {
       try {
@@ -292,15 +278,15 @@ function LoginPageContent() {
                       {step === "REGISTER" && "Create an Account"}
                       {(step === "VERIFY_EMAIL_OTP" || step === "LEGACY_OTP") && "Verify OTP"}
                       {step === "FORGOT_PASSWORD" && "Reset Password"}
-                      {step === "RESET_PASSWORD" && "Enter New Password"}
+                      {step === "RESET_PASSWORD" && "Set a New Password"}
                       {step === "LEGACY_PHONE" && "Legacy Login"}
                     </h1>
                     <p className="text-sm text-text-secondary mt-1">
                       {step === "LOGIN" && "Login to your account"}
                       {step === "REGISTER" && "Sign up to explore premium teas"}
                       {step === "VERIFY_EMAIL_OTP" && `OTP sent to ${email}`}
-                      {step === "FORGOT_PASSWORD" && "Enter your email to receive an OTP"}
-                      {step === "RESET_PASSWORD" && `Reset OTP sent to ${email}`}
+                      {step === "FORGOT_PASSWORD" && "Enter your email and we'll send you a 6-digit code"}
+                      {step === "RESET_PASSWORD" && "Enter the code we emailed you, then your new password"}
                       {step === "LEGACY_PHONE" && "Login using SMS OTP (Existing Users)"}
                       {step === "LEGACY_OTP" && `OTP sent to ${legacyPhone}`}
                     </p>
@@ -427,7 +413,7 @@ function LoginPageContent() {
                         className="w-full rounded-full border pl-11 pr-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-(--color-brand-primary)/30" autoFocus />
                     </div>
                     <button type="submit" disabled={loading} className="w-full rounded-full bg-(--color-brand-primary) text-(--color-text-on-dark) py-3 text-sm font-medium hover:opacity-90 transition disabled:opacity-50 cursor-pointer">
-                      {loading ? "Sending…" : "Send Reset OTP"}
+                      {loading ? "Sending…" : "Send code"}
                     </button>
                     <p className="text-xs text-center"><button type="button" onClick={() => changeStep("LOGIN")} className="text-(--color-brand-primary) hover:underline cursor-pointer">Back to Login</button></p>
                   </form>
@@ -435,26 +421,16 @@ function LoginPageContent() {
 
                 {/* --- RESET PASSWORD VIEW --- */}
                 {step === "RESET_PASSWORD" && (
-                  <form onSubmit={handleResetPassword} className="space-y-4">
-                    <div className="flex justify-center gap-2">
-                      {otp.map((digit, index) => (
-                        <input key={index} id={`page-otp-${index}`} type="text" inputMode="numeric" maxLength={1} value={digit}
-                          onChange={(e) => handleOtpChange(e.target.value, index)}
-                          onKeyDown={(e) => handleOtpKeyDown(e, index)}
-                          onPaste={handleOtpPaste}
-                          className="w-10 h-10 text-center rounded-lg border text-lg font-medium focus:outline-none focus:ring-2 focus:ring-(--color-brand-primary)/30" />
-                      ))}
-                    </div>
-                    <div className="relative">
-                      <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
-                      <input type="password" placeholder="New Password" required value={password} onChange={(e) => setPassword(e.target.value)}
-                        className="w-full rounded-full border pl-11 pr-5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-(--color-brand-primary)/30" />
-                    </div>
-                    <button type="submit" disabled={loading || otp.some((d) => d === "")} className="w-full rounded-full bg-(--color-brand-primary) text-(--color-text-on-dark) py-3 text-sm font-medium hover:opacity-90 transition disabled:opacity-50 cursor-pointer">
-                      {loading ? "Resetting…" : "Reset Password"}
-                    </button>
-                    <p className="text-xs text-center"><button type="button" onClick={() => changeStep("LOGIN")} className="text-(--color-brand-primary) hover:underline cursor-pointer">Back to Login</button></p>
-                  </form>
+                  <ResetPasswordForm
+                    email={email}
+                    idPrefix="page"
+                    onLoggedIn={(token, customer) => {
+                      toast.success("Password changed. You're logged in.");
+                      login(token, customer as Parameters<typeof login>[1]);
+                      router.push("/");
+                    }}
+                    onBack={() => changeStep("LOGIN")}
+                  />
                 )}
 
                 {/* --- GOOGLE PHONE VIEW --- */}

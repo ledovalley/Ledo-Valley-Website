@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 import ShopBanner, { type ShopBannerData } from "@/components/shop/ShopBanner";
@@ -28,6 +27,8 @@ export default function ShopClient({
   initialProducts,
   initialBanners,
   facets,
+  urlTeaType = null,
+  urlQuery = "",
 }: {
   /** Page 1 / newest / no filters, from the server (cached). */
   initialProducts?: InitialShopData;
@@ -35,10 +36,13 @@ export default function ShopClient({
   initialBanners?: ShopBannerData[];
   /** Pack sizes and price range actually on sale (for the filters). */
   facets?: ShopFacets;
+  /** ?teaType= from the address (set by ShopClientFromUrl). */
+  urlTeaType?: string | null;
+  /** ?q= / ?search= from the address (set by ShopClientFromUrl). */
+  urlQuery?: string;
 } = {}) {
   const priceMax = facets?.priceMax ?? 4000;
-  const searchParams = useSearchParams();
-  const teaTypeFromUrl = searchParams.get("teaType");
+  const teaTypeFromUrl = urlTeaType;
 
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState("newest");
@@ -64,7 +68,7 @@ export default function ShopClient({
 
   /* ================= SEARCH (waits until typing pauses) ================= */
   // ?q= or ?search= (the address Google shows for searching the site).
-  const [searchText, setSearchText] = useState(searchParams.get("q") || searchParams.get("search") || "");
+  const [searchText, setSearchText] = useState(urlQuery);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -90,7 +94,7 @@ export default function ShopClient({
   });
 
   return (
-    <div className="bg-bg-page">
+    <main className="bg-bg-page">
       <ShopBanner teaType={teaTypeFromUrl} initialBanners={initialBanners} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
@@ -211,6 +215,6 @@ export default function ShopClient({
       )}
 
       <ShopFAQ />
-    </div>
+    </main>
   );
 }

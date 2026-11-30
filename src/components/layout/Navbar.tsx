@@ -240,6 +240,7 @@ export default function Navbar({ onCartOpen }: NavbarProps) {
               )}
               {[
                 ["/about", "About Us"],
+                ["/track-order", "Track Your Order"],
                 ["/contact", "Contact"],
                 ["/distributor", "Become a Distributor"],
               ].map(([href, label]) => (

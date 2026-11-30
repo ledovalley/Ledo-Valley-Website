@@ -95,7 +95,10 @@ export default function ShopBanner({
         {currentBanner.mobileImage?.url && (
           <source
             media="(max-width: 640px)"
-            srcSet={cloudinaryResized(currentBanner.mobileImage.url, 828)}
+            srcSet={[480, 640, 828, 1080]
+              .map((w) => `${cloudinaryResized(currentBanner.mobileImage!.url, w)} ${w}w`)
+              .join(", ")}
+            sizes="100vw"
           />
         )}
         <Image

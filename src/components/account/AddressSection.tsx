@@ -102,7 +102,8 @@ export default function AddressSection() {
     try {
       setDefaultingId(id);
 
-      await api.put(
+      // The server's route is PATCH (PUT was refused, so "Set as default" never worked).
+      await api.patch(
         `/customer/addresses/${id}/default`,
         {},
         {

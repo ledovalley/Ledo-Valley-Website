@@ -7,6 +7,8 @@ declare global {
   interface Window {
     dataLayer: any[];
     __ledoPurchases?: Set<string>;
+    /** Set by the GTM loader in app/layout.tsx: loads GTM now if not yet loaded. */
+    lvLoadGtm?: () => void;
   }
 }
 
@@ -58,6 +60,8 @@ function push(data: any) {
   // GTM v2 merges objects; clear prior cart/order/meta fields before each event.
   window.dataLayer.push({ ecommerce: null, meta: null });
   window.dataLayer.push(data);
+  // A sale must reach Google/Meta even if the buyer closes the page quickly.
+  if (data?.event === 'purchase') window.lvLoadGtm?.();
 }
 
 export function trackEcommerce(event: string, input: any) {
@@ -217,8 +221,27 @@ export const trackBeginCheckout = (cartItems: any[], totalValue: number) => {
   } catch (err) { console.error("GTM trackBeginCheckout Error", err); }
 };
 
+/*
+ * Each order is reported as a sale only once in this browser: reloading or
+ * reopening the "Payment successful" page used to send the same purchase to
+ * Google / Meta again, inflating ad results.
+ */
+const PURCHASES_SENT_KEY = "lv_purchases_sent";
+const purchaseAlreadySent = (id: string): boolean => {
+  try {
+    const sent: string[] = JSON.parse(localStorage.getItem(PURCHASES_SENT_KEY) || "[]");
+    if (sent.includes(id)) return true;
+    localStorage.setItem(PURCHASES_SENT_KEY, JSON.stringify([...sent, id].slice(-50)));
+    return false;
+  } catch {
+    return false; // storage blocked: send it (as before)
+  }
+};
+
 export const trackPurchase = (order: any) => {
   if (!order || !order.items || order.items.length === 0) return;
+  const purchaseId = String(order.orderNumber || order._id || "");
+  if (purchaseId && purchaseAlreadySent(purchaseId)) return;
   try {
     // Report what the customer actually paid for the tea: the sale price
     // (finalPrice, after any product discount) less their share of the

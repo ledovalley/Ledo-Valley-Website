@@ -25,6 +25,9 @@ export default function BrandSplash() {
                             src={Logo} 
                             alt="Ledo Valley Logo" 
                             fill
+                            // Shown 160–192 px wide: without sizes the phone downloaded a full-screen
+                            // version (preloaded first, slowing the main picture).
+                            sizes="(min-width: 768px) 192px, 160px"
                             className="object-cover"
                             priority
                         />

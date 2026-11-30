@@ -136,15 +136,31 @@ export default async function RootLayout({
           bg-bg-page
         `}
       >
-          {/* Google Tag Manager */}
+          {/* Google Tag Manager (also loads GA4 and the Meta pixel).
+              Loaded on the visitor's first tap / scroll / key / mouse move, or
+              4 seconds after the page has loaded, whichever comes first, so the
+              page appears and responds before the trackers start. Events pushed
+              before then wait in dataLayer and are sent when GTM loads.
+              Payment pages load it at once (sale reporting). */}
           {process.env.NEXT_PUBLIC_GTM_ID && (
             <Script id="google-tag-manager" strategy="afterInteractive">
               {`
-                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-                })(window,document,'script','dataLayer','${process.env.NEXT_PUBLIC_GTM_ID}');
+                (function(w,d,l,i){
+                  w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+                  var ev=['pointerdown','keydown','touchstart','scroll','mousemove'],done=false;
+                  function load(){
+                    if(done)return;done=true;
+                    ev.forEach(function(e){w.removeEventListener(e,load,{passive:true})});
+                    var j=d.createElement('script');j.async=true;
+                    j.src='https://www.googletagmanager.com/gtm.js?id='+i;
+                    d.head.appendChild(j);
+                  }
+                  w.lvLoadGtm=load;
+                  if(location.pathname.indexOf('/payment/')===0){load();return;}
+                  ev.forEach(function(e){w.addEventListener(e,load,{passive:true})});
+                  function later(){setTimeout(load,4000)}
+                  if(d.readyState==='complete')later();else w.addEventListener('load',later);
+                })(window,document,'dataLayer','${process.env.NEXT_PUBLIC_GTM_ID}');
               `}
             </Script>
           )}

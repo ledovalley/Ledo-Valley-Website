@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import api from "@/lib/api";
+import { SpamTrapField, useSpamTrap } from "@/components/forms/SpamTrap";
 
 const BUSINESS_TYPES = [
   "Distributor / Super stockist",
@@ -50,9 +51,11 @@ const composeMessage = (f: Fields) =>
     .join("\n")
     .trim();
 
+
 export default function DistributorForm() {
   const [form, setForm] = useState<Fields>(EMPTY);
   const [sending, setSending] = useState(false);
+  const trap = useSpamTrap();
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
@@ -80,7 +83,9 @@ export default function DistributorForm() {
         phone: form.phone.trim(),
         subject: `Distributor enquiry – ${form.businessName.trim()} (${form.city.trim()})`,
         message: composeMessage(form),
+        ...trap.values(),
       });
+      trap.reset();
       setSent(true);
       setForm(EMPTY);
       try {
@@ -119,9 +124,10 @@ export default function DistributorForm() {
   return (
     <form
       onSubmit={submit}
-      className="w-full max-w-3xl p-6 space-y-6 border shadow-sm bg-bg-surface/60 border-border sm:p-10 rounded-3xl"
+      className="relative w-full max-w-3xl p-6 space-y-6 border shadow-sm bg-bg-surface/60 border-border sm:p-10 rounded-3xl"
       noValidate={false}
     >
+      <SpamTrapField trapRef={trap.ref} />
       <div className="text-center">
         <h2 className="text-2xl font-semibold md:text-3xl font-playfair">Distributor enquiry</h2>
         <p className="mt-2 text-sm text-text-muted">Fields marked * are required.</p>
