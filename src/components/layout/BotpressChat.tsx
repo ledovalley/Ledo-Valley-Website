@@ -43,6 +43,7 @@ export default function BotpressChat() {
         if (window.VdkEdgeWebchat?.mount) {
           window.VdkEdgeWebchat.mount({
             ...webchat,
+            avatarUrl: `${window.location.origin}/circle_icon.svg`,
             mode: "bubble",
             baseUrl: BASE_URL,
             botId: BOT_ID,
