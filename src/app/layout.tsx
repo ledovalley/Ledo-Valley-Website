@@ -18,6 +18,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import RouteTracker from "@/components/layout/RouteTracker";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
+import BotpressChat from "@/components/layout/BotpressChat";
 import { getPublicData } from "@/lib/serverData";
 
 const geistSans = Geist({
@@ -191,6 +192,7 @@ export default async function RootLayout({
                 </Suspense>
                 <Footer />
                 <WhatsAppButton />
+                <BotpressChat />
               </UIProvider>
             </CartProvider>
           </InitialLoader>
