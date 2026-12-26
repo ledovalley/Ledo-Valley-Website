@@ -9,7 +9,7 @@ import { computeShopFacets } from "@/lib/shopFacets";
 import type { ShopBannerData } from "@/components/shop/ShopBanner";
 
 // Rebuild the cached shop data in the background at most every 2 minutes.
-export const revalidate = 120;
+export const revalidate = 600;
 
 // Must match the defaults in ShopClient (page 1, 9 per page, newest, no filters).
 const DEFAULT_PAGE = 1;

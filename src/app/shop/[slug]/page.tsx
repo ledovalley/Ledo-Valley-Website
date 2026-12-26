@@ -15,7 +15,7 @@ import { Product, Variant, Review } from "@/types/product-api";
  */
 async function fetchProduct(slug: string): Promise<Product | null> {
   const res = await fetch(`${API_BASE}/customer/products/${encodeURIComponent(slug)}`, {
-    next: { revalidate: 60 }, // ISR: revalidate every minute
+    next: { revalidate: 600 }, // ISR: revalidate every 10 minutes
   });
   if (res.status === 404 || res.status === 400) return null;
   if (!res.ok) throw new Error(`Product API returned ${res.status} for ${slug}`);
